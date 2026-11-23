@@ -2,7 +2,7 @@
 
 `grill-with-docs` interviews you about a plan or design until you and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) share one understanding of it, and decides how the vocabulary and the hard decisions should be written into your repo while it does. It is the same interview [grill-me](https://aihero.dev/skills-grill-me) runs (a round of questions, then wait, then the next round), pointed at a codebase.
 
-It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one leaves a glossary and ADRs on disk. When a term resolves, the skill settles its `GLOSSARY.md` entry. When a decision passes three gates, the skill settles it as an ADR. It writes neither during the interview: they are collected as **direct changes**, and [to-tickets](https://aihero.dev/skills-to-tickets) puts them all into one small direct-change ticket that the implementing session writes. That is the whole difference, and it also causes most of the trouble people have with the skill. The artifacts are real files in a real repo, so they can be missing when you expected them, and they can drift when more than one person writes them.
+It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one leaves a glossary and ADRs on disk. When a term resolves, the skill settles its `GLOSSARY.md` entry. When a decision passes three gates, the skill settles it as an ADR. It writes neither during the interview: they are collected as **direct changes**, and [to-tickets](https://aihero.dev/skills-to-tickets) puts them all into one small, separate direct-change ticket (carrying no other work) that the implementing session writes. That is the whole difference, and it also causes most of the trouble people have with the skill. The artifacts are real files in a real repo, so they can be missing when you expected them, and they can drift when more than one person writes them.
 
 ## When to reach for it
 
@@ -68,7 +68,7 @@ Nobody is happy with the name. There is an open suggestion to rename it `grill-d
 
 ## It's working if
 
-- The tickets include one direct-change ticket listing each settled glossary term and ADR, and the repo is untouched until it runs.
+- The tickets include one separate direct-change ticket listing each settled glossary term and ADR and nothing else, and the repo is untouched until it runs.
 - The glossary reads as pure vocabulary (your project's words with tight definitions) and contains no implementation detail or spec-like prose.
 - Questions the codebase can answer get answered by reading the codebase, not asked of you.
 - You get few or no ADRs, and the ones you get are decisions you would be annoyed to have to argue again.
