@@ -28,7 +28,7 @@ Inside a round, every question has a fixed format: numbered and titled behind a 
 
 The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. The round does not wait for that research; only the questions that depend on it wait. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
-When the session hands off to [to-tickets](https://aihero.dev/skills-to-tickets), as [grill-me](https://aihero.dev/skills-grill-me) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) do, it edits no files. Every file change it settles (a glossary term, an ADR, a `CLAUDE.md` or docs line, a data value) is held as a **direct change** in the shared understanding, and [to-tickets](https://aihero.dev/skills-to-tickets) turns them into one direct-change ticket.
+When the session hands off to [to-tickets](https://aihero.dev/skills-to-tickets), as [grill-me](https://aihero.dev/skills-grill-me) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) do, it edits no files. Every file change it settles (a glossary term, an ADR, a `CLAUDE.md` or docs line, a data value) is held as a **direct change** in the shared understanding, and [to-tickets](https://aihero.dev/skills-to-tickets) turns them into one direct-change ticket. The session also leaves the ticket breakdown alone: how many tickets, in what order, blocked by what, and how big is not a branch of the design tree, because [to-tickets](https://aihero.dev/skills-to-tickets) asks you about it right after. Grilling still settles scope, what is in and what is out, since that is a decision about what gets built rather than how it is sliced.
 
 The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. The only guard is to tell it. That reopens the affected branch in the next round.
 
@@ -82,6 +82,8 @@ This is a real bug, still unfixed, and users report it across [harnesses](https:
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
 - Research running in the background does not stall the round; only the questions that depend on it wait.
 - Under `grill-me` or `grill-with-docs`, no file changes during the session; the changes you settled show up as direct changes in the shared understanding.
+- Under `grill-me` or `grill-with-docs`, it never asks how to split the work into tickets; that question comes once, from `to-tickets`.
+- Under `grill-me` or `grill-with-docs`, it never asks how to split the work into tickets; that question comes once, from `to-tickets`.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
 - Question count stays high while round count stays low.
 
