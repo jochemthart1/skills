@@ -42,6 +42,8 @@ Break the work into **tracer bullet** tickets.
 - A single ticket of work gets no suffix, and its criteria say "Full test suite passes".
 - Every ticket ends in its own commit.
 
+**On-request Batch end.** When the project's agent docs say the Batch end runs only at the user's request, the full suites are the user's to start: add the full-tests ticket only when the user asked for one in this session, and give every ticket, a lone one included, "Related tests pass".
+
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
 **The direct-change ticket.** The **direct changes** a grilling session collected (glossary terms, ADRs, `CLAUDE.md` or docs lines, data values) all go into **one** work ticket of the batch, usually small. It blocks only the tickets that need its result.

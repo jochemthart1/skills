@@ -44,6 +44,8 @@ One ticket of work stays one ticket: it runs the full test suite and commits. Tw
 
 A work ticket never runs a full suite of any test kind, even when your project docs say to run one at the end of every issue: that's the full-tests ticket's job. The full-tests ticket also copies in the steps of the "Batch end" section of your project's `CLAUDE.md` (or other agent docs), when there is one, as acceptance criteria, so it stands on its own. When the full suite turns up a failure too big to fix in that ticket's budget, it opens a new ticket for the fix and stops without committing. No parent issue is created: the titles and the blocking chain group the tickets.
 
+When your project's agent docs say the Batch end runs only at your request (say, because the full suites and a build take over an hour), there is no full-tests ticket unless you ask for one while the tickets are made. Every ticket, a lone one too, then runs only its related tests, and you start the full suites and build yourself when you want them.
+
 ## Direct changes and parallel-safe
 
 A grilling session edits no files. The file changes it settled (glossary terms, ADRs, `CLAUDE.md` or docs lines, data values) arrive as **direct changes**, and `to-tickets` puts them all into **one** work ticket of the batch, usually a small one. It blocks only the tickets that need its result.
