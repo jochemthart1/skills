@@ -2,7 +2,7 @@
 
 `implement-batch` runs a whole **batch** of `(n/N)` [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) made by [to-tickets](https://aihero.dev/skills-to-tickets), so you don't have to clear the [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) and type `/implement` once per ticket. The orchestrating [agent](https://www.aihero.dev/ai-coding-dictionary/agent) hands each ticket to a fresh background [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) that follows [implement](https://aihero.dev/skills-implement)'s rules exactly: the ticket's own tests, `code-review`, one commit, ticket closed.
 
-It keeps your run unattended without making it silent. Implementers decide every question that has a reasonable default and write each one down as a **decision**; only a question that is costly to get wrong comes back to you as `BLOCKED`. The end report numbers every decision across the batch (D1, D2, …), so correcting one is a single line.
+It keeps your run unattended without making it silent. Implementers decide every question that has a reasonable default and write each one down as a **decision**; only a question that is costly to get wrong comes back to you as `BLOCKED`. As each ticket finishes, its decisions appear right away, numbered across the batch (D1, D2, …), so you can walk them while the rest runs and correct one in a single line.
 
 ## When to reach for it
 
@@ -31,6 +31,10 @@ A ticket that fails (red tests, a follow-up ticket, no commit) stops everything 
 
 One with no reasonable default, or one where a wrong choice is expensive to undo: data loss, an external or public action, or a choice the batch's later tickets build on. Everything else the implementer decides and records, even where your project docs normally say "ask the user". Answering a `BLOCKED` question resumes the same implementer, so it keeps everything it had read.
 
+**What happens when I question or change a decision?**
+
+Ask "D3: why?" and the implementer that made D3 answers, since it still holds the code it read. Say "D3 wrong, use X" and the orchestrator first looks for an open ticket whose scope already covers the change and comments it there; if none fits, it starts a fresh background fixer subagent that makes the change in its own commit. The orchestrator itself never edits code, so its context stays small for the rest of the batch.
+
 **I picked up the batch halfway. Does it redo the closed tickets?**
 
 No. Closed tickets count as done, so the run starts at the open ones.
@@ -39,7 +43,8 @@ No. Closed tickets count as done, so the run starts at the open ones.
 
 - You type one command and see a `▶` line per ticket start and a `✔` line per commit, with no `/clear` in between.
 - Parallel-safe tickets overlap; the others run alone.
-- Each decision shows up both in the end report and as a comment on its ticket.
+- Each ticket's numbered decisions show up right under its `✔` line, and as a comment on the ticket.
+- A changed decision ends as `↪ D3 → #315` (moved to an open ticket) or `✔ D3 fixed abc1234` (a fixer's commit), never as code the orchestrator wrote.
 - A blocked ticket asks you once, and the run carries on with the others while you think.
 
 ## Where it fits

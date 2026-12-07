@@ -44,7 +44,8 @@ Then wait for completion notifications rather than polling. Every report, includ
 1. A report ending in `BLOCKED:` is a blocked ticket, not a failure: print `⏸ #312 blocked: <question>` and go to step 5.
 2. Otherwise check the outcome against the tracker and git: the ticket is closed and its commit exists. Trust that over the report's wording.
 3. Print one line: `✔ #312 committed abc1234, 2 decisions` or `✘ #312 failed: <reason>`, and handle a failure (step 6).
-4. Recompute the frontier and start whatever now fits.
+4. Directly under that line, print the ticket's decisions as a numbered list, numbered **D1, D2, …** continuing across the whole batch: each with the choice, the alternatives it beat, and why, in one or two lines. Mark the ones most worth the user's check with ⚑. The user walks this list while the batch runs; their replies go through step 7.
+5. Recompute the frontier and start whatever now fits.
 
 The batch ends when every ticket is closed, or when nothing is running and nothing more may start.
 
@@ -81,12 +82,31 @@ A ticket **fails** when it ends with failing tests, creates a follow-up ticket, 
 - Let running tickets finish, and keep starting frontier tickets that don't depend on it.
 - Leave the failed ticket as it is: the failure goes in the end report for the user to decide, and a retry is theirs to ask for.
 
-## 7. End report
+## 7. Decision follow-ups
+
+The user answers the decision lists with lines like "D3: why?" or "D3 wrong, use X". You stay the orchestrator: every answer and every change comes from a subagent or a ticket, so your context holds only the routing.
+
+- **More info** on D*k*: resume the implementer that made it (SendMessage) with the question and relay its answer. It still holds the code it read. If it can't be resumed, start a fresh background subagent pointed at the ticket, its commit and the decision.
+- **Change** to D*k*: first look for an open ticket whose scope already covers the change: an open ticket of this batch that hasn't finished, then the tracker's other open tickets. Judge it on scope; a ticket that merely mentions the same file doesn't fit.
+  - **Fits**: comment the change on that ticket, citing D*k* and the ticket that made it. If that ticket's implementer is already running, also send it the change (SendMessage). Print `↪ D3 → #315`.
+  - **Fits nowhere**: start a background **fixer** subagent with a fresh context window, using the prompt below, and print `▶ D3 fix started`. A fixer counts as a running ticket that is not parallel-safe, so it waits its turn in the frontier like one, and the ticket's not-yet-started dependents wait for it too. When it reports, check its commit in git and print `✔ D3 fixed abc1234` or `✘ D3 fix failed: <reason>`. A failed fix goes in the end report; no retry.
+
+<fixer-prompt>
+
+Change decision D<k> of ticket #<n> (<title>), committed in <hash>: it chose <choice>; the user wants <change>. Make that change, following `<absolute path to implement/SKILL.md>` for tests and `code-review`, scoped to this change only. Then comment on #<n>: the decision, the change and your commit.
+
+<the implementer prompt's paragraphs on the shared working tree, the tests and the unwatched user, verbatim>
+
+Final report, short: the commit hash (or "not committed" and why), the test result, and the Decisions section.
+
+</fixer-prompt>
+
+## 8. End report
 
 One chat message, grouped per ticket in batch order:
 
 - `#n (k/N) <title>`: the commit hash, or failed / blocked / not started and why.
 - What it delivered, in one or two lines.
-- Its decisions, numbered **D1, D2, …** across the whole batch, each with the choice and the alternatives it beat, so the user can answer "D3 wrong, use X".
+- Its decision numbers, each with what became of it: kept, moved to `#m`, fixed in `<hash>`, or fix failed.
 
 End with the follow-up tickets created and the tickets left open.
